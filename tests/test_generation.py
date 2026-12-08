@@ -5,9 +5,8 @@ import warnings
 import pytest
 import torch
 
-from tiny_transformer import CLEAN, D_MODEL, VOCAB, WORDS, show
-from tools.core.anatomy import unembed
-from tools.core.generation import decode_residual, encode, generate, same_length_groups, token_id, top_words
+from tiny_transformer import CLEAN, VOCAB, WORDS, show
+from tools.core.generation import encode, generate, token_id, top_words
 
 # --- encode -------------------------------------------------------------------------------------
 
@@ -27,19 +26,6 @@ def test_encode_chat_wraps_the_prompt_as_a_user_turn(tok):
 
 def test_encode_unknown_word_becomes_unk(tok):
     assert encode(tok, "banana")[0].tolist() == [WORDS.index("<unk>")]
-
-
-# --- same_length_groups -------------------------------------------------------------------------
-
-
-def test_same_length_groups_by_hand(tok):
-    """3, 2, 3 and 2 words: positions 0 and 2 go together, then 1 and 3."""
-    prompts = ["The Eiffel Tower", "Paris is", "The capital of", "Rome is"]
-    assert same_length_groups(tok, prompts) == [[0, 2], [1, 3]]
-
-
-def test_same_length_groups_holds_at_most_size(tok):
-    assert same_length_groups(tok, ["Paris is"] * 5, size=2) == [[0, 1], [2, 3], [4]]
 
 
 # --- token_id -----------------------------------------------------------------------------------
@@ -82,26 +68,6 @@ def test_top_words_rounds_to_four_decimals(tok):
     probs = torch.zeros(VOCAB)
     probs[0] = 0.123456
     assert top_words(tok, probs, 1)[0][1] == 0.1235
-
-
-# --- decode_residual ----------------------------------------------------------------------------
-
-
-def test_decode_residual_returns_n_words(model, tok):
-    assert len(decode_residual(model, tok, torch.randn(D_MODEL), 3)) == 3
-
-
-def test_decode_residual_matches_unembed_then_softmax(model, tok):
-    v = torch.randn(D_MODEL)
-    show("random residual vector", v)
-    show("decode_residual: the 4 words it points to", decode_residual(model, tok, v, 4))
-    assert decode_residual(model, tok, v, 4) == top_words(tok, unembed(model, v).softmax(-1), 4)
-
-
-def test_decode_residual_points_to_a_words_own_direction(model, tok, paris):
-    """A big step along Paris's row of the head should decode to Paris."""
-    v = 50 * model.lm_head.weight[paris]
-    assert decode_residual(model, tok, v, 1)[0][0] == "Paris"
 
 
 # --- generate -----------------------------------------------------------------------------------

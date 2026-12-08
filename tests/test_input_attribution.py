@@ -1,11 +1,10 @@
-"""Tests for tools/input_attribution: attention_patterns.py, saliency.py and integrated_gradients.py."""
+"""Tests for tools/input_attribution: attention_patterns.py and saliency.py."""
 
 import pytest
 import torch
 
 from tiny_transformer import CLEAN, D_MODEL, N_HEADS, input_shapes, last_logits, show
 from tools.input_attribution.attention_patterns import attention_maps, top_attended_words
-from tools.input_attribution.integrated_gradients import integrated_gradients
 from tools.input_attribution.saliency import token_saliency
 
 WORDS_IN_CLEAN = CLEAN.split()
@@ -94,43 +93,3 @@ def test_saliency_scores_only_the_last_word(model, tok, paris):
     with input_shapes(model.lm_head) as head:
         token_saliency(model, tok, CLEAN, paris)
     assert head == [(1, 1, D_MODEL)]
-
-
-# --- integrated_gradients -----------------------------------------------------------------------
-
-
-def test_integrated_gradients_one_score_per_input_word(model, tok, paris):
-    scores = integrated_gradients(model, tok, CLEAN, paris)
-    show("Integrated Gradients toward Paris, per word", scores)
-    assert [word for word, _ in scores] == WORDS_IN_CLEAN
-
-
-def test_integrated_gradients_scores_add_up_to_the_logprob_gap(model, tok, paris):
-    """Completeness: the scores sum to log p(Paris | prompt) - log p(Paris | blank input).
-
-    The blank input is "the" at every position. The default, the pad token, would not do here:
-    the tiny model keeps the pad embedding at all zeros, where RMSNorm jumps.
-    """
-    scores = integrated_gradients(model, tok, CLEAN, paris, steps=512, baseline_id=tok.convert_tokens_to_ids("the"))
-    blank = " ".join(["the"] * SEQ)
-    gap = (last_logits(model, tok, CLEAN).log_softmax(-1) - last_logits(model, tok, blank).log_softmax(-1))[paris]
-    total = sum(score for _, score in scores)
-    show("sum of the scores, and the log-probability gap", (round(total, 3), round(gap.item(), 3)))
-    assert total == pytest.approx(gap.item(), abs=0.01)
-
-
-def test_integrated_gradients_no_target_explains_the_top_prediction(model, tok):
-    top = int(last_logits(model, tok, CLEAN).argmax())
-    assert integrated_gradients(model, tok, CLEAN) == integrated_gradients(model, tok, CLEAN, top)
-
-
-def test_integrated_gradients_default_baseline_is_the_pad_token(model, tok, paris):
-    pad = integrated_gradients(model, tok, CLEAN, paris, baseline_id=tok.pad_token_id)
-    assert integrated_gradients(model, tok, CLEAN, paris) == pad
-
-
-def test_integrated_gradients_scores_only_the_last_word(model, tok, paris):
-    """One batch of `steps` points on the path, with the output layer run for the last word alone."""
-    with input_shapes(model.lm_head) as head:
-        integrated_gradients(model, tok, CLEAN, paris, steps=8)
-    assert head == [(8, 1, D_MODEL)]

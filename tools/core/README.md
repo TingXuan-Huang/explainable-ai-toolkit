@@ -13,7 +13,7 @@ not here.
 | [anatomy.py](anatomy.py) | Where things live inside the model; the only module that knows the layer layout | `text_model`, `model_spec`, `n_layers`, `get_layer`, `get_mlp`, `get_neurons`, `get_head_outputs`, `unembed`, `norm_gain`, `final_norm_scale`, `unembed_row` |
 | [observations.py](observations.py) | Read values from a run: unedited, or once per edit you pass in | `logprob_trace`, `logprob_target`, `logprob_each_edit`, `get_residual`, `get_residual_all_layers`, `get_activations` |
 | [interventions.py](interventions.py) | Edit values during a run | `mlp_switch`, `neurons_switch`, `head_switch`, `set_residual`, `add_to_residual` |
-| [generation.py](generation.py) | Text ↔ token ids ↔ words, and unedited text generation | `encode`, `same_length_groups`, `token_id`, `top_words`, `decode_residual`, `generate` |
+| [generation.py](generation.py) | Text ↔ token ids ↔ words, and unedited text generation | `encode`, `token_id`, `top_words`, `generate` |
 
 Dependencies only point downward: `observations`, `interventions` and `generation` use `anatomy`;
 `loader` uses nothing else in core.
@@ -24,7 +24,7 @@ Dependencies only point downward: `observations`, `interventions` and `generatio
 
 | Handle | Type | Use it for |
 |---|---|---|
-| `model` | `transformers.PreTrainedModel` | Plain forward passes, gradients (saliency), `generate`, `decode_residual` |
+| `model` | `transformers.PreTrainedModel` | Plain forward passes, gradients (saliency), `generate` |
 | `nn_model` | `nnsight.TransformersModel` | Anything that reads or edits the inside of a run: `observations`, `interventions` |
 
 Functions in `anatomy.py` accept either.
@@ -58,7 +58,7 @@ print(lp.item())
 
 Given one prompt, a function runs it alone and drops the batch dimension from what it returns.
 `get_residual` and `get_residual_all_layers` also take a list of prompts with the same number of
-tokens (group them with `same_length_groups`); the list runs as one batch, with no padding, and the
+tokens; the list runs as one batch, with no padding, and the
 result keeps a first dimension for the prompts.
 
 | Name | Meaning |

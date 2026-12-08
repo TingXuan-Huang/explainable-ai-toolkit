@@ -1,11 +1,9 @@
 """Converting between text, token ids and probabilities, and generating text without edits."""
 
-import itertools
 import warnings
 
 import torch
 
-from tools.core.anatomy import unembed
 
 
 def encode(tok, prompt, chat=False, **model_kwargs):
@@ -30,24 +28,6 @@ def encode(tok, prompt, chat=False, **model_kwargs):
         )
         return enc["input_ids"]
     return tok(prompt, return_tensors="pt").input_ids
-
-
-def same_length_groups(tok, prompts, size=32):
-    """Group prompts by their number of tokens, so each group can run as one batch without padding.
-
-    Args:
-        tok (transformers.PreTrainedTokenizerBase): The model's tokenizer.
-        prompts (list[str]): The texts to group.
-        size (int): The most prompts in one group.
-
-    Returns:
-        list[list[int]]: Groups of positions in prompts. Every prompt in a group has the same number
-        of tokens, and every position is in exactly one group.
-    """
-    by_length = {}
-    for i, prompt in enumerate(prompts):
-        by_length.setdefault(encode(tok, prompt).shape[1], []).append(i)
-    return [list(group) for same in by_length.values() for group in itertools.batched(same, size)]
 
 
 def token_id(tok, text):
@@ -79,22 +59,6 @@ def top_words(tok, probs, n):
     """
     top = probs.topk(n)
     return [(tok.decode(int(i)), round(p.item(), 4)) for p, i in zip(top.values, top.indices)]
-
-
-@torch.no_grad()
-def decode_residual(model, tok, vector, n):
-    """List the words a residual vector points toward most.
-
-    Args:
-        model (transformers.PreTrainedModel): The plain HF model.
-        tok (transformers.PreTrainedTokenizerBase): The model's tokenizer.
-        vector (torch.Tensor): One residual vector, shape [d_model].
-        n (int): How many words to return.
-
-    Returns:
-        list[tuple[str, float]]: (word, probability) pairs, most likely first, length n.
-    """
-    return top_words(tok, unembed(model, vector).softmax(-1), n)
 
 
 @torch.no_grad()

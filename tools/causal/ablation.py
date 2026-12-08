@@ -83,22 +83,6 @@ def top_neurons(acts: torch.Tensor, n: int) -> list[int]:
     return acts.abs().max(dim=0).values.topk(n).indices.tolist()
 
 
-def ablate_group(nn_model, prompt, layer, neurons, target_id):
-    """Run the prompt with a group of neurons switched off together and read log p(target).
-
-    Args:
-        nn_model (nnsight.TransformersModel): The wrapped model.
-        prompt (str): The text to run.
-        layer (int): Layer index, starting at 0.
-        neurons (list[int]): Indices of the neurons to switch off.
-        target_id (int): Token id of the target word.
-
-    Returns:
-        float: log p(target) for the next word with those neurons off.
-    """
-    return logprob_each_edit(nn_model, prompt, target_id, [partial(neurons_switch, nn_model, layer, neurons)])[0]
-
-
 def neuron_ablation_scan(nn_model, prompt, layer, neurons, target_id):
     """Switch off each neuron alone and measure how much the target's log-probability changes.
 
