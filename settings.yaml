@@ -1,0 +1,26 @@
+# Every setting for the toolkit and the demo, written once. Edit a value here and rerun.
+# The code holds no copies: demo.py reads this file and passes each value to the function that needs it.
+
+model:
+  name: Qwen/Qwen3.5-0.8B   # text + images; hybrid: 3 linear-attention layers per full-attention layer
+  revision: "2fc06364715b967f1860aea9cf38778875588b17"   # exact Hub commit (checked 2026-12-05); null = latest
+  # Text-only models are not supported by the loader for now. For when they are again:
+  # Qwen/Qwen3-0.6B at "c1899de289a04d12100db370d81485cdf75e47ca" (standard attention in all 28 layers)
+
+loading:
+  dtype: float32              # a torch dtype name. float32 everywhere: simple, and gradients stay trustworthy
+  attn_implementation: eager  # only the eager path returns attention weights
+  use_kernels: false          # Hub kernels can fuse ops whose activations we want to see
+
+display:
+  n_show: 5   # how many top words to list
+  top_n: 20   # how many candidate neurons to test
+
+demo:
+  clean_prompt: The Eiffel Tower is in the city of
+  corrupt_prompt: The Colosseum is in the city of
+  target: " Paris"       # quoted to keep the leading space: the token the model would actually produce
+  steer_toward: Paris    # steering vector = notepad(steer_toward) - notepad(steer_away)
+  steer_away: Rome
+  steer_fraction: 0.5    # steer at the earliest layer where patching recovers this share of the effect
+  steer_scales: [1.0, 2.0, 4.0, 8.0]   # steering strengths to try
