@@ -1,10 +1,12 @@
 """(optional) Push the model toward a concept."""
 
+import warnings
+
 import nnsight
 
 from tools.core.interventions import add_to_residual
 from tools.core.observations import get_residual
-from tools.core.generation import top_words
+from tools.core.generation import encode, top_words
 
 
 def steering_vector(nn_model, positive_prompt, negative_prompt, layer):
@@ -86,3 +88,38 @@ def scale_sweep(nn_model, tok, prompt, vector, layer, scales, n):
                 add_to_residual(nn_model, layer, vector, scale)
                 probs.append(nn_model.output.logits[0, -1].softmax(-1))
     return [(scale, top_words(tok, p, n)) for scale, p in zip(scales, probs)]
+
+
+# Not called by demo.py or any other tool (only by its tests); kept for future use.
+# Safe to remove by hand together with its tests in tests/test_steering.py.
+def steer_generate(nn_model, tok, prompt, vector, layer, scale, max_new_tokens=30):
+    """Continue the prompt with a steering direction added at every new token, greedily.
+
+    steer only shows the next word; this shows whether the push lasts over a whole continuation.
+    Compare with generation.generate on the same prompt for the unsteered text.
+
+    Args:
+        nn_model (nnsight.TransformersModel): The wrapped model.
+        tok (transformers.PreTrainedTokenizerBase): The model's tokenizer.
+        prompt (str): The text to continue.
+        vector (torch.Tensor): The steering direction from steering_vector, shape [d_model].
+        layer (int): Layer to add it after; use the same layer the vector was read from.
+        scale (float): How many times the vector to add, at every word including the prompt's.
+        max_new_tokens (int): The most tokens to add.
+
+    Returns:
+        str: Only the new text, without the prompt.
+    """
+    # Written for nnsight 0.8.4. An open `tracer.iter[:]` loop ends by being cut off when generation
+    # stops, so nothing after it in the same invoke runs; the result is read in a second invoke.
+    # nnsight warns "... was never reached" every time such a loop ends; that is expected, so it is hidden.
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message=".*was never reached: the loop asked for a step")
+        with nn_model.generate(max_new_tokens=max_new_tokens, do_sample=False) as tracer:
+            with tracer.invoke(prompt):
+                for _ in tracer.iter[:]:  # repeat the edit on every generation step, not just the first
+                    add_to_residual(nn_model, layer, vector, scale)
+            with tracer.invoke():
+                out = tracer.result.save()  # [1, seq + new] token ids
+    n_prompt = encode(tok, prompt).shape[1]  # nnsight tokenizes the raw text the same way
+    return tok.decode(out[0, n_prompt:], skip_special_tokens=True)

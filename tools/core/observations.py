@@ -72,7 +72,7 @@ def get_residual(nn_model, prompt, layer):
     Args:
         nn_model (nnsight.TransformersModel): The wrapped model.
         prompt (str | list[str]): The text to run, or several texts with the same number of tokens,
-            run together as one batch.
+            run together as one batch (see generation.same_length_groups).
         layer (int): Layer index, starting at 0.
 
     Returns:
@@ -94,7 +94,7 @@ def get_residual_all_layers(nn_model, prompt):
     Args:
         nn_model (nnsight.TransformersModel): The wrapped model.
         prompt (str | list[str]): The text to run, or several texts with the same number of tokens,
-            run together as one batch.
+            run together as one batch (see generation.same_length_groups).
 
     Returns:
         torch.Tensor: The residual streams, shape [n_layers, seq, d_model]; index i is the stream

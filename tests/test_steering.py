@@ -1,11 +1,12 @@
 """Tests for tools/causal/steering.py."""
 
+import pytest
 import torch
 
 from tiny_transformer import CORRUPT, D_MODEL, input_shapes, show, traced_last_logits
-from tools.causal.steering import pick_steer_layer, scale_sweep, steer, steering_vector
+from tools.causal.steering import pick_steer_layer, scale_sweep, steer, steer_generate, steering_vector
 from tools.core.anatomy import unembed_row
-from tools.core.generation import top_words
+from tools.core.generation import generate, top_words
 from tools.core.observations import get_residual
 
 # --- steering_vector ----------------------------------------------------------------------------
@@ -79,3 +80,24 @@ def test_scale_sweep_is_one_run_of_a_copy_per_scale(nn_model, model, tok):
     with input_shapes(model.model.layers[0]) as runs:
         scale_sweep(nn_model, tok, CORRUPT, torch.randn(D_MODEL), 0, [1.0, 2.0, 4.0], 2)
     assert runs == [(3, len(CORRUPT.split()), D_MODEL)]
+
+
+# --- steer_generate -----------------------------------------------------------------------------
+
+
+def test_steer_generate_with_scale_zero_matches_plain_generate(nn_model, model, tok):
+    v = torch.randn(D_MODEL)
+    steered = steer_generate(nn_model, tok, CORRUPT, v, 0, 0.0, max_new_tokens=4)
+    assert steered == generate(model, tok, CORRUPT, max_new_tokens=4)
+
+
+def test_steer_generate_hard_toward_paris_says_paris(nn_model, model, tok, paris):
+    text = steer_generate(nn_model, tok, CORRUPT, unembed_row(model, paris), 1, 100.0, max_new_tokens=3)
+    show("steered generation", text)
+    assert text.split() == ["Paris"] * 3
+
+
+@pytest.mark.parametrize("n", [1, 3])
+def test_steer_generate_adds_at_most_max_new_tokens(nn_model, tok, n):
+    text = steer_generate(nn_model, tok, CORRUPT, torch.randn(D_MODEL), 0, 1.0, max_new_tokens=n)
+    assert len(tok.encode(text)) <= n

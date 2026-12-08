@@ -13,6 +13,7 @@ import torch
 
 from tiny_transformer import CLEAN, D_MODEL, HEAD_DIM, N_HEADS, N_LAYERS, input_shapes, last_logits, show
 from tools.causal.ablation import (
+    ablate_group,
     head_ablation,
     mlp_ablation,
     neuron_ablation_scan,
@@ -103,6 +104,19 @@ def test_top_neurons_returns_n_different_neurons():
     assert len(result) == 10 and len(set(result)) == 10
 
 
+# --- ablate_group -------------------------------------------------------------------------------
+
+
+def test_ablate_group_of_nobody_is_the_normal_logprob(nn_model, paris):
+    assert abs(ablate_group(nn_model, CLEAN, 0, [], paris) - logprob_target(nn_model, CLEAN, paris)) < 1e-5
+
+
+def test_ablate_group_matches_zeroed_copy(nn_model, model, tok, paris):
+    zeroed = copy.deepcopy(model)
+    zeroed.model.layers[1].mlp.down_proj.weight[:, [0, 5, 7]] = 0
+    assert abs(ablate_group(nn_model, CLEAN, 1, [0, 5, 7], paris) - logprob(zeroed, tok, paris)) < 1e-5
+
+
 # --- neuron_ablation_scan -----------------------------------------------------------------------
 
 
@@ -124,9 +138,7 @@ def test_neuron_ablation_scan_biggest_drop_first(nn_model, paris):
     assert changes == sorted(changes)
 
 
-def test_neuron_ablation_scan_matches_zeroed_copies(nn_model, model, tok, paris):
+def test_neuron_ablation_scan_each_value_is_ablate_group_minus_base(nn_model, paris):
     base = logprob_target(nn_model, CLEAN, paris)
     for neuron, change in neuron_ablation_scan(nn_model, CLEAN, 1, [2, 3], paris):
-        zeroed = copy.deepcopy(model)
-        zeroed.model.layers[1].mlp.down_proj.weight[:, neuron] = 0
-        assert change == pytest.approx(logprob(zeroed, tok, paris) - base, abs=ROUNDING)
+        assert change == pytest.approx(ablate_group(nn_model, CLEAN, 1, [neuron], paris) - base, abs=ROUNDING)

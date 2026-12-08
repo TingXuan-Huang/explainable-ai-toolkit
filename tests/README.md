@@ -49,7 +49,7 @@ and `paris` (the token id of "Paris").
 |---|---|
 | test_settings.py | `load_settings` |
 | test_anatomy.py | everything in `tools/core/anatomy.py` |
-| test_generation.py | `encode`, `token_id`, `top_words`, `generate` |
+| test_generation.py | `encode`, `same_length_groups`, `token_id`, `top_words`, `decode_residual`, `generate` |
 | test_loader.py | `get_device`, `load_model` (Hub download swapped for the tiny model), `describe`, `to_nnsight`, `_next_word` |
 | test_observations.py | everything in `tools/core/observations.py` |
 | test_interventions.py | everything in `tools/core/interventions.py` |
