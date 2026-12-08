@@ -17,3 +17,4 @@ model, reading and editing activations, tokens and generation) are in [tools/cor
 
 Status: none of the methods have been run on a real model yet. Every function is tested on a tiny
 random 2-layer transformer: `.venv/bin/python -m pytest tests` (see [tests/README.md](tests/README.md)).
+The first real-model run is planned in [experiments/capital_recall](experiments/capital_recall/README.md).
