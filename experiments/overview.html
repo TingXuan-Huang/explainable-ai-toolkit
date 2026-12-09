@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three-domain experiment map</title>
+<meta name="claude:search" content="A one-page visual overview of an interpretability research plan. A grid sets six experiments against three domains (Chinese traditional art, science, and general language and images); a diagram shows a 24-layer hybrid language model with its attention and linear-attention layers; two route diagrams give a nine-step protocol and the order of work. It looks like a research poster in ink black with cinnabar red and azurite blue columns, signed with a red seal.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&text=%E4%B8%80%E6%B3%95%E4%B8%89%E5%9F%9F&display=swap">
+<style>
+/* VOICE work: a research plan its author and collaborators take in at a glance
+   IDEA a Chinese painter's mineral pigments sort a lab plan: cinnabar for art, azurite for science, ink for general; a seal reading 一法三域 signs it
+   PICTURE the experiment-by-domain grid as three pigment columns; below it the 24-layer hybrid model drawn as a strip
+   COLOUR white ground, ink #16171a title strip, cinnabar #c8372d, azurite #1f4fbf; night ground #121315
+   TYPE Inter Tight 700 for titles, Inter for text, system CJK sans for Chinese, Noto Serif SC 900 for the seal
+   LAYOUT laptop: ink title strip, full-width grid, then model, protocol and order bands; phone: each experiment a stacked block */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121315);--ink:light-dark(#16171a,#ececec);--mute:light-dark(#585c63,#a7abb2);--rule:light-dark(#d9dbe0,#30333a);--panel:light-dark(#f2f3f5,#1d1f23);--art:light-dark(#c8372d,#ff7a6b);--sci:light-dark(#1f4fbf,#8aabff);--gen:light-dark(#16171a,#e4e4e4);--on:light-dark(#ffffff,#121315);--strip:light-dark(#16171a,#1f2126)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Inter Tight",Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700}
+h3{font-size:17px;font-weight:700;letter-spacing:-.01em}
+p{margin:0}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--sci);outline-offset:2px}
+.top{background:var(--strip);color:#fff;border-bottom:1px solid var(--rule);padding-block:clamp(24px,3.5vw,44px)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(16px,3vw,40px);align-items:center}
+.lede{margin-top:14px;font-size:17px;line-height:1.5;max-width:66ch;color:#d9dbdf}
+.seal{width:clamp(64px,9vw,96px);height:auto;display:block}
+.seal .s-bg{fill:#c8372d}
+.seal .s-ln{fill:none;stroke:#fff;stroke-width:2.5}
+.seal .s-tx{fill:#fff;font-family:"Noto Serif SC","Songti SC",STSong,SimSun,"Noto Serif CJK SC",serif}
+.plan{padding-top:clamp(20px,3vw,36px)}
+.tw{overflow-x:auto}
+.grid{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.grid col.e{width:27%}
+.grid th,.grid td{text-align:left;vertical-align:top;padding:14px 16px;border-bottom:1px solid var(--rule)}
+.grid thead th{font:700 16px/1.25 "Inter Tight",Inter,sans-serif;padding:14px 16px;border-bottom:0}
+.grid thead th.art{background:var(--art);color:var(--on)}
+.grid thead th.sci{background:var(--sci);color:var(--on)}
+.grid thead th.gen{background:var(--gen);color:var(--on)}
+.grid thead th:first-child{color:var(--mute);font-weight:600}
+.grid td.art{background:color-mix(in srgb,var(--art) 8%,var(--bg))}
+.grid td.sci{background:color-mix(in srgb,var(--sci) 8%,var(--bg))}
+.grid td.gen{background:color-mix(in srgb,var(--gen) 5%,var(--bg))}
+.grid tr.grp th{font:600 14px/1.3 Inter,sans-serif;color:var(--ink);padding:20px 16px 8px;border-bottom:1.5px solid var(--ink)}
+.grid tbody+tbody tr.grp th{padding-top:28px}
+.rh b{display:block;font:700 18px/1.25 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em}
+.id{display:inline-block;min-width:2.3em;margin-right:8px;padding:0 4px;border:1.5px solid var(--ink);border-radius:4px;font:700 13px/1.55 Inter,sans-serif;text-align:center;vertical-align:2px;letter-spacing:0}
+.rh p{margin-top:6px;color:var(--mute);font-size:15px;font-weight:400;line-height:1.4}
+.tag{display:block;margin-top:8px;color:var(--mute);font-size:13px;font-weight:600}
+.ex{display:block;font-size:17px;font-weight:600;line-height:1.35}
+.gl{display:block;margin-top:4px;color:var(--mute);font-size:15px;line-height:1.4}
+.stretch{margin-top:16px;max-width:90ch;font-size:15px;color:var(--mute)}
+.stretch b{color:var(--ink)}
+.sub{margin-top:10px;max-width:70ch;color:var(--mute)}
+.model{background:var(--panel)}
+.legend{list-style:none;display:flex;flex-wrap:wrap;gap:8px 28px;margin:20px 0 4px;padding:0;font-size:15px}
+.sw{display:inline-block;width:16px;height:16px;margin-right:8px;border-radius:2px;vertical-align:-3px;border:1px solid var(--mute)}
+.sw.att{background:var(--ink);border-color:var(--ink)}
+.sw.dn{background:repeating-linear-gradient(45deg,var(--mute) 0 1.5px,transparent 1.5px 6px)}
+.sw.mlp{background:var(--bg);border-color:var(--rule)}
+figure{margin:12px 0 0}
+.fig{position:relative;height:260px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig .hl{stroke:var(--mute);stroke-width:1.5}
+.fig .att{fill:var(--ink);stroke:var(--ink)}
+.fig .dn{fill:url(#hatch);stroke:var(--mute)}
+.fig .mlp{fill:var(--bg);stroke:var(--rule)}
+.fig .bar{fill:var(--ink)}
+.fig .todo{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 2}
+.fig text{font:13px Inter,system-ui,sans-serif;fill:var(--ink)}
+.fig .num{font-size:12px;fill:var(--mute)}
+.fig .num.b{fill:var(--ink);font-weight:700}
+.fig .in{fill:var(--bg);font-weight:600}
+figcaption{margin-top:6px;font-size:14px;color:var(--mute);max-width:80ch}
+.why{margin-top:26px;max-width:80ch}
+.preds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}
+.preds div{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:14px 16px;font-size:15px;line-height:1.45}
+.preds b{display:block;margin-bottom:4px;font:700 16px/1.3 "Inter Tight",Inter,sans-serif}
+.phases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);margin-top:22px}
+.ph ol{list-style:none;margin:12px 0 0;padding:0;counter-reset:s var(--start)}
+.ph li{position:relative;padding:0 0 18px 46px;counter-increment:s;font-size:15px;line-height:1.45}
+.ph li::after{content:"";position:absolute;left:14px;top:30px;bottom:0;border-left:2px solid var(--rule)}
+.ph li:last-child::after{display:none}
+.ph li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 14px/30px Inter,sans-serif;text-align:center}
+.ph li.gate::before{border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:var(--ink)}
+.ph li b{display:block;font-size:16px;line-height:1.3;padding-top:4px}
+.ph li span{display:block;margin-top:3px;color:var(--mute)}
+.ph li.gate b::after{content:" · go or no-go";color:var(--mute);font-weight:600}
+.leg{margin-top:24px}
+.leg h3{margin-bottom:14px}
+.leg ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.leg li{position:relative;padding:20px 18px 0 0;border-top:2px solid var(--ink);font-size:15px;line-height:1.45}
+.leg li::before{content:"";position:absolute;top:-8px;left:0;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.leg.later li{border-top-style:dashed}
+.foot{border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
+.foot p+p{margin-top:8px}
+@media(max-width:900px){.grid th,.grid td{padding:12px}.ex{font-size:16px}.preds{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.phases{grid-template-columns:minmax(0,1fr)}.leg ol{grid-template-columns:minmax(0,1fr)}.leg li{border-top:0;border-left:2px solid var(--ink);padding:0 0 16px 22px}.leg.later li{border-left-style:dashed}.leg li:last-child{border-left-color:transparent}.leg li::before{top:2px;left:-8px}}
+@media(max-width:640px){.grid,.grid tbody,.grid tr,.grid th,.grid td{display:block;width:auto}.grid colgroup,.grid thead{display:none}.grid tr{margin-bottom:6px}.grid td{border-bottom:0;padding:10px 14px}.grid td::before{content:attr(data-l);display:block;margin-bottom:2px;font:700 13px/1.3 Inter,sans-serif}.grid td.art::before{color:var(--art)}.grid td.sci::before{color:var(--sci)}.grid td.gen::before{color:var(--ink)}.grid th.rh{border-bottom:0;padding:16px 2px 10px}.fig{height:240px}.head{align-items:start}}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="wrap head">
+<div>
+<h1>One protocol, three domains</h1>
+<p class="lede">Six interpretability experiments on Qwen3.5-0.8B, each run the same way on Chinese traditional art, science and general material, in Chinese and in English, so a difference between domains is a finding rather than an artefact. E1 to E3 need only text and small additions to the toolkit; start there.</p>
+</div>
+<svg class="seal" viewBox="0 0 100 100" role="img" aria-label="A red seal reading 一法三域: one method, three domains">
+<rect class="s-bg" x="2" y="2" width="96" height="96" rx="6"/>
+<rect class="s-ln" x="8.5" y="8.5" width="83" height="83" rx="3"/>
+<g class="s-tx" font-weight="900" font-size="34" text-anchor="middle">
+<text x="70" y="45">一</text>
+<text x="70" y="85">法</text>
+<text x="30" y="45">三</text>
+<text x="30" y="85">域</text>
+</g>
+</svg>
+</div>
+</header>
+
+<main>
+<section class="band plan" aria-label="Experiments by domain">
+<div class="wrap">
+<div class="tw">
+<table class="grid">
+<colgroup><col class="e"><col><col><col></colgroup>
+<thead><tr>
+<th scope="col">Experiment</th>
+<th scope="col" class="art">Chinese traditional art</th>
+<th scope="col" class="sci">Science</th>
+<th scope="col" class="gen">General language and images</th>
+</tr></thead>
+<tbody>
+<tr class="grp"><th colspan="4" scope="rowgroup">Text only: start here</th></tr>
+<tr>
+<th scope="row" class="rh"><b><span class="id">E1</span>Where facts live</b><p>Patch every layer × position, then switch off the attention or the DeltaNet blocks.</p><span class="tag">Needs X1–X3, X6</span></th>
+<td class="art" data-l="Art"><span class="ex">清明上河图 → 张</span><span class="gl">painting → painter; 黄公望 → 元 (dynasty)</span></td>
+<td class="sci" data-l="Science"><span class="ex">gold → Au</span><span class="gl">element → symbol; 压强 (pressure) → 帕</span></td>
+<td class="gen" data-l="General"><span class="ex">Eiffel Tower → Paris</span><span class="gl">landmark → city; also 埃菲尔铁塔 → 巴</span></td>
+</tr>
+<tr>
+<th scope="row" class="rh"><b><span class="id">E2</span>Which language it thinks in</b><p>Translate French → German; the logit lens reads P(ink) against P(墨) at every layer.</p><span class="tag">Needs X4, X6</span></th>
+<td class="art" data-l="Art"><span class="ex">墨 ink · 竹 bamboo · 印 seal</span><span class="gl">culturally loaded words</span></td>
+<td class="sci" data-l="Science"><span class="ex">氧 oxygen · 铁 iron · 酸 acid</span><span class="gl">scientific words</span></td>
+<td class="gen" data-l="General"><span class="ex">狗 dog · 书 book · 水 water</span><span class="gl">everyday words</span></td>
+</tr>
+<tr>
+<th scope="row" class="rh"><b><span class="id">E3</span>Attribute geometry</b><p>Probe every layer for an attribute, then steer along its direction and erase it.</p><span class="tag">Needs X9</span></th>
+<td class="art" data-l="Art"><span class="ex">白 国 竹</span><span class="gl">oblique (仄) in classical verse, level in Mandarin: which does the model encode?</span></td>
+<td class="sci" data-l="Science"><span class="ex">钅 气 石 氵</span><span class="gl">the radical gives away gas, liquid or solid: train on English names, test on Chinese</span></td>
+<td class="gen" data-l="General"><span class="ex">January … December</span><span class="gl">months lie on a circle: a known answer that checks the pipeline</span></td>
+</tr>
+</tbody>
+<tbody>
+<tr class="grp"><th colspan="4" scope="rowgroup">With images: after X5 brings images into the toolkit</th></tr>
+<tr>
+<th scope="row" class="rh"><b><span class="id">E4</span>Visual grounding</b><p>Attribution on image tokens, scored against a region known to matter.</p><span class="tag">Needs X5, X8</span></th>
+<td class="art" data-l="Art"><span class="ex">印章 · 题跋</span><span class="gl">seals and inscriptions as shortcuts: inpaint them and test again</span></td>
+<td class="sci" data-l="Science"><span class="ex">Which bar is tallest?</span><span class="gl">generated charts with known regions</span></td>
+<td class="gen" data-l="General"><span class="ex">What colour is the circle?</span><span class="gl">generated shapes with masks</span></td>
+</tr>
+<tr>
+<th scope="row" class="rh"><b><span class="id">E5</span>Conflicts between sources</b><p>Two sources disagree: which one wins, and at which layer?</p><span class="tag">Needs X5, X6</span></th>
+<td class="art" data-l="Art"><span class="ex">花鸟 written on a 山水</span><span class="gl">inscription against the painted content</span></td>
+<td class="sci" data-l="Science"><span class="ex">“…the symbol for gold is Ag.”</span><span class="gl">stated context against memory (Au)</span></td>
+<td class="gen" data-l="General"><span class="ex">“pear” written on an apple</span><span class="gl">written word against the object</span></td>
+</tr>
+<tr>
+<th scope="row" class="rh"><b><span class="id">E6</span>Two-hop meaning</b><p>Does the bridge word appear in the middle layers before the answer?</p><span class="tag">Needs X4, X5</span></th>
+<td class="art" data-l="Art"><span class="ex">painted 竹 → 气节</span><span class="gl">bamboo → integrity</span></td>
+<td class="sci" data-l="Science"><span class="ex">whale → mammal</span><span class="gl">photo → name → class</span></td>
+<td class="gen" data-l="General"><span class="ex">landmark → country</span><span class="gl">photo → name → country</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="stretch"><b>Stretch.</b> E7: rhyme planning in regulated verse (art only; small models have shown no causal rhyme plan, so expect a negative result). E8: one sparse dictionary over text from all three domains.</p>
+</div>
+</section>
+
+<section class="band model" aria-labelledby="m-h">
+<div class="wrap">
+<h2 id="m-h">Three experiments test how the two layer types split the work</h2>
+<p class="sub">Qwen3.5-0.8B has 24 layers. Six use softmax attention; the other eighteen use Gated DeltaNet, which keeps a running state instead of attending to every earlier token.</p>
+<ul class="legend">
+<li><i class="sw att" aria-hidden="true"></i>Softmax attention: 6 layers, 48 query heads</li>
+<li><i class="sw dn" aria-hidden="true"></i>Gated DeltaNet: 18 layers, a running state</li>
+<li><i class="sw mlp" aria-hidden="true"></i>MLP: in every layer</li>
+</ul>
+<figure>
+<div class="fig"><svg id="strip" role="img" aria-label="A strip of 24 layers. Layers 3, 7, 11, 15, 19 and 23 are softmax attention and the other 18 are Gated DeltaNet; every layer has an MLP. Attention maps and head ablation reach only the 6 attention layers, DeltaNet ablation is still to be built, and residual patching, the logit lens, probes and MLP ablation reach all 24 layers."></svg></div>
+<figcaption>Layers run left to right, from the input tokens (text and image) to the next-token prediction. The attention layers are 3, 7, 11, 15, 19 and 23 if the model card's order holds; <code>model_spec</code> reads the real list.</figcaption>
+</figure>
+<p class="why">On Qwen3.5 and Falcon-H1, exact retrieval from the context went only through attention, and the output language through the running state (<a href="https://arxiv.org/abs/2609.04434">Afendulev et al. 2026</a>). Three experiments check whether that split holds here:</p>
+<div class="preds">
+<div><b>E1 · Facts</b>Does a recalled fact reach the last token through the attention layers, or also through the running state?</div>
+<div><b>E2 · Language</b>Patch only the DeltaNet blocks from a prompt with another target language: the language should switch and the concept stay. Patch the attention blocks: the reverse.</div>
+<div><b>E5 · Conflicts</b>Switch off the attention layers: answers should follow memory rather than the stated context.</div>
+</div>
+</div>
+</section>
+
+<section class="band" aria-labelledby="p-h">
+<div class="wrap">
+<h2 id="p-h">Every experiment runs the same nine steps</h2>
+<div class="phases">
+<div class="ph"><h3>Design</h3>
+<ol style="--start:0">
+<li><b>Predict</b><span>Hypothesis, metric and the result that would refute it, written before the first run.</span></li>
+<li class="gate"><b>Screen</b><span>About 200 items per cell; keep an item if the target is the top token and about 2 logits above the foil. Fewer than about 60 left: simplify the task or drop it.</span></li>
+<li><b>Minimal pairs</b><span>One factor differs; same template and token count; one-token answers, each used as both target and foil.</span></li>
+<li><b>Chinese × English</b><span>Every item in both languages, so a domain effect is never a language effect.</span></li>
+</ol></div>
+<div class="ph"><h3>Test</h3>
+<ol style="--start:4">
+<li><b>Localize</b><span>Logit lens and gradients, then layer × position patching, then rank components and confirm the top ones.</span></li>
+<li><b>Both directions</b><span>Clean into corrupt shows a part is sufficient; corrupt into clean, that it is necessary. Ablate with means, not zeros.</span></li>
+<li><b>Baselines</b><span>Shuffled-label and layer-0 probes, random directions, a prompting baseline, randomized weights.</span></li>
+</ol></div>
+<div class="ph"><h3>Analyse</h3>
+<ol style="--start:7">
+<li><b>Held-out half</b><span>At least 3 templates and 100 pairs per cell; choose layers on one half and report on the other, with bootstrap intervals.</span></li>
+<li><b>Match difficulty</b><span>Compare domains within bins of the clean logit difference, at matched prompt length, so that “later” does not just mean “harder”.</span></li>
+</ol></div>
+</div>
+</div>
+</section>
+
+<section class="band model" aria-labelledby="o-h">
+<div class="wrap">
+<h2 id="o-h">Start with the text-only experiments</h2>
+<div class="leg"><h3>Weeks 1–2</h3>
+<ol>
+<li>Run <code>demo.py</code> on the real model and check its sanity facts</li>
+<li>X1–X3: dataset runner, logit difference, layer × position patching</li>
+<li>E1: about 200 items per cell, screened; heatmaps, then X6 ablations by layer type</li>
+<li>X4, then E2: a logit lens that reads chosen tokens</li>
+</ol></div>
+<div class="leg later"><h3>Then</h3>
+<ol>
+<li>X9, then E3: probes with splits by entity</li>
+<li>X5 and X8: images through the toolkit</li>
+<li>E4, E5 and E6</li>
+<li>Stretch: E7 and E8; repeat key results on Qwen3-0.6B (X10)</li>
+</ol></div>
+</div>
+</section>
+</main>
+
+<footer class="band foot">
+<div class="wrap">
+<p>Drawn from the plan in <code>experiments/README.md</code> (branch <code>claude/laughing-wright-jgeopu</code>). Nothing has been run yet.</p>
+<p>Evidence behind the predictions: <a href="https://arxiv.org/abs/2609.04434">Afendulev et al. 2026</a> on attention and recurrence in hybrids; <a href="https://arxiv.org/abs/2605.07984">Ma and Rui 2026</a>, where only Gemma-3-27B causally used a rhyme plan; <a href="https://arxiv.org/abs/2402.10588">Wendler et al. 2024</a> on English as Llama-2's latent language; <a href="https://arxiv.org/abs/2604.11632">CArtBench</a>, where the best model answers 0.56 of style-to-period questions.</p>
+</div>
+</footer>
+
+<script>
+{
+const box = document.querySelector('.fig');
+const svg = document.getElementById('strip');
+const ATT = [3, 7, 11, 15, 19, 23];
+const N = 24;
+const draw = () => {
+  const W = box.clientWidth, H = box.clientHeight;
+  if (!W || !H) return;
+  const nar = W < 560;
+  const ml = nar ? 50 : 60, mr = 4, top = 26, gap = nar ? 2 : 3;
+  const cw = (W - ml - mr - gap * (N - 1)) / N;
+  const area = H - top - 122;
+  const hMix = area * 0.6, hMlp = area * 0.4 - 4;
+  const yMlp = top + hMix + 4;
+  const x = i => ml + i * (cw + gap);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  let o = '<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hl" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>';
+  o += `<text x="${ml - 8}" y="${top + hMix / 2 + 5}" text-anchor="end">Mixer</text>`;
+  o += `<text x="${ml - 8}" y="${yMlp + hMlp / 2 + 5}" text-anchor="end">MLP</text>`;
+  for (let i = 0; i < N; i++) {
+    const a = ATT.includes(i);
+    o += `<rect class="${a ? 'att' : 'dn'}" x="${x(i)}" y="${top}" width="${cw}" height="${hMix}" rx="2"/>`;
+    o += `<rect class="mlp" x="${x(i)}" y="${yMlp}" width="${cw}" height="${hMlp}" rx="2"/>`;
+    if (a && cw >= 34) o += `<text class="in" x="${x(i) + cw / 2}" y="${top + hMix / 2 + 5}" text-anchor="middle">attn</text>`;
+    if (!nar || a) o += `<text class="num${a ? ' b' : ''}" x="${x(i) + cw / 2}" y="${top - 9}" text-anchor="middle">${i}</text>`;
+  }
+  const rows = [
+    [nar ? 'Attention maps, head ablation' : 'Attention maps and head ablation: 6 layers, 48 heads', 'att'],
+    [nar ? 'DeltaNet ablation (X6, to build)' : 'DeltaNet ablation and patching: 18 layers (X6, to build)', 'dn'],
+    [nar ? 'Patching, logit lens, probes, MLP' : 'Residual patching, logit lens, probes, MLP ablation: all 24 layers', 'all']
+  ];
+  rows.forEach(([label, kind], r) => {
+    const y = top + area + 36 + r * 34;
+    o += `<text x="${ml}" y="${y}">${label}</text>`;
+    if (kind === 'all') {
+      o += `<rect class="bar" x="${ml}" y="${y + 7}" width="${x(N - 1) + cw - ml}" height="7" rx="2"/>`;
+    } else {
+      for (let i = 0; i < N; i++) {
+        const a = ATT.includes(i);
+        if ((kind === 'att') !== a) continue;
+        o += kind === 'att'
+          ? `<rect class="bar" x="${x(i)}" y="${y + 7}" width="${cw}" height="7" rx="2"/>`
+          : `<rect class="todo" x="${x(i) + 0.75}" y="${y + 7.75}" width="${cw - 1.5}" height="5.5" rx="2"/>`;
+      }
+    }
+  });
+  svg.innerHTML = o;
+};
+const ro = new ResizeObserver(draw);
+ro.observe(box);
+draw();
+}
+</script>
+</body>
+</html>
