@@ -26,7 +26,7 @@ Two properties of this model make that comparison more interesting than repeatin
 
 | Order | Experiment | New code (section 1) | Why this order |
 |---|---|---|---|
-| 1 | E1 Where facts live | X1–X3 | Uses existing tools; later experiments reuse its runner and items |
+| 1 | E1 Where facts live | X1–X3, X6, X7 | Uses existing tools; later experiments reuse its runner and items |
 | 2 | E2 Which language the model thinks in | X4 | One forward pass per prompt; a clear result either way |
 | 3 | E3 Attribute geometry | X9 | `probing.py` exists; has known-answer controls |
 | 4 | E4 Visual grounding | X5, X8 | The strongest art-image experiment; has ground truth |
@@ -111,7 +111,8 @@ that means nine steps.
    means or resampled values: zero ablation pushes activations off distribution.
 7. **Give each method its baseline.**
    - Probes: a control task with labels shuffled per entity; a probe on the token embeddings
-     (layer 0), which shows what spelling alone gives; test entities never seen in training.
+     (before the first layer; the toolkit's layer 0 is that layer's output), which shows what
+     spelling alone gives; test entities never seen in training.
    - Steering: a random direction of the same norm, and a prompting baseline.
    - Attribution: random scores, and the randomized-weights sanity check
      ([Adebayo et al. 2018](https://arxiv.org/abs/1810.03292)).
@@ -440,7 +441,8 @@ the model.
    matches the prediction, and patching the last layer restores the clean answer. Save `describe()`.
 2. Build X1–X3.
 3. Write about 200 E1 items per cell (3 domains × 2 languages) and screen them.
-4. Run the E1 heatmaps and the ablations by layer type, and write a one-page summary.
+4. Build X6 and X7, run the E1 heatmaps and the mean ablations by layer type, and write a one-page
+   summary.
 5. Add X4 and run E2.
 
 Then E3, then image support (X5 and X8) for E4 to E6.

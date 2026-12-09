@@ -61,6 +61,11 @@ a:focus-visible{outline:2px solid var(--sci);outline-offset:2px}
 .gl{display:block;margin-top:4px;color:var(--mute);font-size:15px;line-height:1.4}
 .stretch{margin-top:16px;max-width:90ch;font-size:15px;color:var(--mute)}
 .stretch b{color:var(--ink)}
+.keyh{margin-top:28px;font-size:15px}
+.key{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 24px;margin:12px 0 0;font-size:14px;line-height:1.35}
+.key div{display:flex;gap:8px}
+.key dt{flex:none;width:2.4em;font-weight:700}
+.key dd{margin:0;color:var(--mute)}
 .sub{margin-top:10px;max-width:70ch;color:var(--mute)}
 .model{background:var(--panel)}
 .legend{list-style:none;display:flex;flex-wrap:wrap;gap:8px 28px;margin:20px 0 4px;padding:0;font-size:15px}
@@ -104,9 +109,10 @@ figcaption{margin-top:6px;font-size:14px;color:var(--mute);max-width:80ch}
 .leg.later li{border-top-style:dashed}
 .foot{border-top:1px solid var(--rule);font-size:14px;color:var(--mute)}
 .foot p+p{margin-top:8px}
-@media(max-width:900px){.grid th,.grid td{padding:12px}.ex{font-size:16px}.preds{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.key{grid-template-columns:repeat(2,minmax(0,1fr))}.grid th,.grid td{padding:12px}.ex{font-size:16px}.preds{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){.phases{grid-template-columns:minmax(0,1fr)}.leg ol{grid-template-columns:minmax(0,1fr)}.leg li{border-top:0;border-left:2px solid var(--ink);padding:0 0 16px 22px}.leg.later li{border-left-style:dashed}.leg li:last-child{border-left-color:transparent}.leg li::before{top:2px;left:-8px}}
 @media(max-width:640px){.grid,.grid tbody,.grid tr,.grid th,.grid td{display:block;width:auto}.grid colgroup,.grid thead{display:none}.grid tr{margin-bottom:6px}.grid td{border-bottom:0;padding:10px 14px}.grid td::before{content:attr(data-l);display:block;margin-bottom:2px;font:700 13px/1.3 Inter,sans-serif}.grid td.art::before{color:var(--art)}.grid td.sci::before{color:var(--sci)}.grid td.gen::before{color:var(--ink)}.grid th.rh{border-bottom:0;padding:16px 2px 10px}.fig{height:240px}.head{align-items:start}}
+@media(max-width:480px){.key{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -144,7 +150,7 @@ figcaption{margin-top:6px;font-size:14px;color:var(--mute);max-width:80ch}
 <tbody>
 <tr class="grp"><th colspan="4" scope="rowgroup">Text only: start here</th></tr>
 <tr>
-<th scope="row" class="rh"><b><span class="id">E1</span>Where facts live</b><p>Patch every layer × position, then switch off the attention or the DeltaNet blocks.</p><span class="tag">Needs X1–X3, X6</span></th>
+<th scope="row" class="rh"><b><span class="id">E1</span>Where facts live</b><p>Patch every layer × position, then switch off the attention or the DeltaNet blocks.</p><span class="tag">Needs X3, X6, X7</span></th>
 <td class="art" data-l="Art"><span class="ex">清明上河图 → 张</span><span class="gl">painting → painter; 黄公望 → 元 (dynasty)</span></td>
 <td class="sci" data-l="Science"><span class="ex">gold → Au</span><span class="gl">element → symbol; 压强 (pressure) → 帕</span></td>
 <td class="gen" data-l="General"><span class="ex">Eiffel Tower → Paris</span><span class="gl">landmark → city; also 埃菲尔铁塔 → 巴</span></td>
@@ -165,19 +171,19 @@ figcaption{margin-top:6px;font-size:14px;color:var(--mute);max-width:80ch}
 <tbody>
 <tr class="grp"><th colspan="4" scope="rowgroup">With images: after X5 brings images into the toolkit</th></tr>
 <tr>
-<th scope="row" class="rh"><b><span class="id">E4</span>Visual grounding</b><p>Attribution on image tokens, scored against a region known to matter.</p><span class="tag">Needs X5, X8</span></th>
+<th scope="row" class="rh"><b><span class="id">E4</span>Visual grounding</b><p>Attribution on image tokens, scored against a region known to matter.</p><span class="tag">Needs X3, X5, X8</span></th>
 <td class="art" data-l="Art"><span class="ex">印章 · 题跋</span><span class="gl">seals and inscriptions as shortcuts: inpaint them and test again</span></td>
 <td class="sci" data-l="Science"><span class="ex">Which bar is tallest?</span><span class="gl">generated charts with known regions</span></td>
 <td class="gen" data-l="General"><span class="ex">What colour is the circle?</span><span class="gl">generated shapes with masks</span></td>
 </tr>
 <tr>
-<th scope="row" class="rh"><b><span class="id">E5</span>Conflicts between sources</b><p>Two sources disagree: which one wins, and at which layer?</p><span class="tag">Needs X5, X6</span></th>
+<th scope="row" class="rh"><b><span class="id">E5</span>Conflicts between sources</b><p>Two sources disagree: which one wins, and at which layer?</p><span class="tag">Needs X4–X7</span></th>
 <td class="art" data-l="Art"><span class="ex">花鸟 written on a 山水</span><span class="gl">inscription against the painted content</span></td>
 <td class="sci" data-l="Science"><span class="ex">“…the symbol for gold is Ag.”</span><span class="gl">stated context against memory (Au)</span></td>
 <td class="gen" data-l="General"><span class="ex">“pear” written on an apple</span><span class="gl">written word against the object</span></td>
 </tr>
 <tr>
-<th scope="row" class="rh"><b><span class="id">E6</span>Two-hop meaning</b><p>Does the bridge word appear in the middle layers before the answer?</p><span class="tag">Needs X4, X5</span></th>
+<th scope="row" class="rh"><b><span class="id">E6</span>Two-hop meaning</b><p>Does the bridge word appear in the middle layers before the answer?</p><span class="tag">Needs X3–X5</span></th>
 <td class="art" data-l="Art"><span class="ex">painted 竹 → 气节</span><span class="gl">bamboo → integrity</span></td>
 <td class="sci" data-l="Science"><span class="ex">whale → mammal</span><span class="gl">photo → name → class</span></td>
 <td class="gen" data-l="General"><span class="ex">landmark → country</span><span class="gl">photo → name → country</span></td>
@@ -186,12 +192,25 @@ figcaption{margin-top:6px;font-size:14px;color:var(--mute);max-width:80ch}
 </table>
 </div>
 <p class="stretch"><b>Stretch.</b> E7: rhyme planning in regulated verse (art only; small models have shown no causal rhyme plan, so expect a negative result). E8: one sparse dictionary over text from all three domains.</p>
+<h3 class="keyh">Toolkit extensions named in the tags</h3>
+<dl class="key">
+<div><dt>X1</dt><dd>Dataset runner with bootstrap intervals; every experiment</dd></div>
+<div><dt>X2</dt><dd>Logit difference, target − foil; every experiment</dd></div>
+<div><dt>X3</dt><dd>Patching at every layer × position</dd></div>
+<div><dt>X4</dt><dd>Logit lens on chosen tokens</dd></div>
+<div><dt>X5</dt><dd>Images through the toolkit</dd></div>
+<div><dt>X6</dt><dd>Ablation and patching by layer type</dd></div>
+<div><dt>X7</dt><dd>Mean and resample ablation</dd></div>
+<div><dt>X8</dt><dd>Attribution on image tokens</dd></div>
+<div><dt>X9</dt><dd>Regression probes, splits by entity</dd></div>
+<div><dt>X10</dt><dd>Qwen3-0.6B: the same size, no hybrid layers</dd></div>
+</dl>
 </div>
 </section>
 
 <section class="band model" aria-labelledby="m-h">
 <div class="wrap">
-<h2 id="m-h">Three experiments test how the two layer types split the work</h2>
+<h2 id="m-h">Every result is reported by layer type</h2>
 <p class="sub">Qwen3.5-0.8B has 24 layers. Six use softmax attention; the other eighteen use Gated DeltaNet, which keeps a running state instead of attending to every earlier token.</p>
 <ul class="legend">
 <li><i class="sw att" aria-hidden="true"></i>Softmax attention: 6 layers, 48 query heads</li>
@@ -202,11 +221,11 @@ figcaption{margin-top:6px;font-size:14px;color:var(--mute);max-width:80ch}
 <div class="fig"><svg id="strip" role="img" aria-label="A strip of 24 layers. Layers 3, 7, 11, 15, 19 and 23 are softmax attention and the other 18 are Gated DeltaNet; every layer has an MLP. Attention maps and head ablation reach only the 6 attention layers, DeltaNet ablation is still to be built, and residual patching, the logit lens, probes and MLP ablation reach all 24 layers."></svg></div>
 <figcaption>Layers run left to right, from the input tokens (text and image) to the next-token prediction. The attention layers are 3, 7, 11, 15, 19 and 23 if the model card's order holds; <code>model_spec</code> reads the real list.</figcaption>
 </figure>
-<p class="why">On Qwen3.5 and Falcon-H1, exact retrieval from the context went only through attention, and the output language through the running state (<a href="https://arxiv.org/abs/2609.04434">Afendulev et al. 2026</a>). Three experiments check whether that split holds here:</p>
+<p class="why">On Qwen3.5-4B and Falcon-H1-3B, exact retrieval from the context went only through attention, and the output language through the running state (<a href="https://arxiv.org/abs/2609.04434">Afendulev et al. 2026</a>). Three experiments test it directly in the 0.8B model:</p>
 <div class="preds">
 <div><b>E1 · Facts</b>Does a recalled fact reach the last token through the attention layers, or also through the running state?</div>
 <div><b>E2 · Language</b>Patch only the DeltaNet blocks from a prompt with another target language: the language should switch and the concept stay. Patch the attention blocks: the reverse.</div>
-<div><b>E5 · Conflicts</b>Switch off the attention layers: answers should follow memory rather than the stated context.</div>
+<div><b>E5 · Conflicts</b>Switch off the attention layers: reliance on the stated context should fall, and answers from memory stay intact.</div>
 </div>
 </div>
 </section>
@@ -225,8 +244,8 @@ figcaption{margin-top:6px;font-size:14px;color:var(--mute);max-width:80ch}
 <div class="ph"><h3>Test</h3>
 <ol style="--start:4">
 <li><b>Localize</b><span>Logit lens and gradients, then layer × position patching, then rank components and confirm the top ones.</span></li>
-<li><b>Both directions</b><span>Clean into corrupt shows a part is sufficient; corrupt into clean, that it is necessary. Ablate with means, not zeros.</span></li>
-<li><b>Baselines</b><span>Shuffled-label and layer-0 probes, random directions, a prompting baseline, randomized weights.</span></li>
+<li><b>Both directions</b><span>Clean into corrupt shows a part is sufficient; corrupt into clean, that it is necessary. Ablate with means, not zeros (X7).</span></li>
+<li><b>Baselines</b><span>Shuffled-label probes, a probe on the token embeddings, random directions, a prompting baseline, randomized weights.</span></li>
 </ol></div>
 <div class="ph"><h3>Analyse</h3>
 <ol style="--start:7">
@@ -242,17 +261,17 @@ figcaption{margin-top:6px;font-size:14px;color:var(--mute);max-width:80ch}
 <h2 id="o-h">Start with the text-only experiments</h2>
 <div class="leg"><h3>Weeks 1–2</h3>
 <ol>
-<li>Run <code>demo.py</code> on the real model and check its sanity facts</li>
+<li>Run <code>demo.py</code> on the real model and check what the tests assume</li>
 <li>X1–X3: dataset runner, logit difference, layer × position patching</li>
-<li>E1: about 200 items per cell, screened; heatmaps, then X6 ablations by layer type</li>
+<li>E1: about 200 items per cell, screened; heatmaps, then X6 and X7 for mean ablations by layer type</li>
 <li>X4, then E2: a logit lens that reads chosen tokens</li>
 </ol></div>
 <div class="leg later"><h3>Then</h3>
 <ol>
 <li>X9, then E3: probes with splits by entity</li>
-<li>X5 and X8: images through the toolkit</li>
-<li>E4, E5 and E6</li>
-<li>Stretch: E7 and E8; repeat key results on Qwen3-0.6B (X10)</li>
+<li>X5 and X8 for images, then E4, E5 and E6</li>
+<li>X10: repeat key results on Qwen3-0.6B, the same size without the hybrid layers</li>
+<li>Stretch: E7 and E8</li>
 </ol></div>
 </div>
 </section>
@@ -293,7 +312,7 @@ const draw = () => {
     if (!nar || a) o += `<text class="num${a ? ' b' : ''}" x="${x(i) + cw / 2}" y="${top - 9}" text-anchor="middle">${i}</text>`;
   }
   const rows = [
-    [nar ? 'Attention maps, head ablation' : 'Attention maps and head ablation: 6 layers, 48 heads', 'att'],
+    [nar ? 'Attention maps, head ablation' : 'Attention maps and head ablation: 6 layers, 48 query heads', 'att'],
     [nar ? 'DeltaNet ablation (X6, to build)' : 'DeltaNet ablation and patching: 18 layers (X6, to build)', 'dn'],
     [nar ? 'Patching, logit lens, probes, MLP' : 'Residual patching, logit lens, probes, MLP ablation: all 24 layers', 'all']
   ];
